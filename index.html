@@ -18,17 +18,22 @@
 
   <main class="container">
     <h1>Products</h1>
+
+    <input
+      type="search"
+      id="search-input"
+      placeholder="Search products..."
+      aria-label="Search products"
+    >
+
     <div id="products-container" class="products-container"></div>
   </main>
 
-  <!-- Cart Modal -->
   <div id="cart-modal" class="cart-modal">
     <div class="cart-content">
       <h2>Your Cart</h2>
       <ul id="cart-items"></ul>
-
       <h3 id="cart-total">Total: $0.00</h3>
-
       <button id="close-cart">Close</button>
     </div>
   </div>
