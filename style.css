@@ -190,3 +190,24 @@ h1 {
     padding: 18px;
   }
 }
+/* Category Filter Buttons */
+.category-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.category-btn {
+  background-color: #333;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.category-btn:hover,
+.category-btn.active {
+  background-color: #007bff;
+}
