@@ -1,93 +1,140 @@
-/* eslint-disable no-unused-vars */
-// Fake API URL (you can replace this with a real API if needed)
-const apiUrl = 'https://fakestoreapi.com/products';
 
-// Elements
-const productsContainer = document.getElementById('products-container');
-const cartBtn = document.getElementById('cart-btn');
-const cartModal = document.getElementById('cart-modal');
-const closeCartBtn = document.getElementById('close-cart');
-const cartItemsList = document.getElementById('cart-items');
+const apiUrl = "https://fakestoreapi.com/products";
 
-// Cart array to store added products
-const cart = [];
+const productsContainer = document.getElementById("products-container");
+const cartBtn = document.getElementById("cart-btn");
+const cartModal = document.getElementById("cart-modal");
+const closeCartBtn = document.getElementById("close-cart");
+const cartItemsList = document.getElementById("cart-items");
+const cartTotal = document.getElementById("cart-total");
 
-// Display fetched products
-const displayProducts = (products) => {
-  productsContainer.innerHTML = ''; // Clear previous products
+let cart = [];
+let products = [];
 
-  products.forEach((product) => {
-    const productElement = document.createElement('div');
-    productElement.classList.add('product');
-    productElement.innerHTML = `
-        <img src="${product.image}" alt="${product.title}">
-        <h3 class="title">${product.title}</h3>
-        <p class="price">$${product.price}</p>
-        <button onclick="addToCart(${product.id}, '${product.title}', '${product.image}', ${product.price})">Add to Cart</button>
-      `;
-    productsContainer.appendChild(productElement);
+function displayProducts(items) {
+  productsContainer.innerHTML = "";
+
+  items.forEach((product) => {
+    const card = document.createElement("div");
+    card.className = "product";
+
+    const image = document.createElement("img");
+    image.src = product.image;
+    image.alt = product.title;
+
+    const title = document.createElement("h3");
+    title.className = "title";
+    title.textContent = product.title;
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent = `$${product.price.toFixed(2)}`;
+
+    const button = document.createElement("button");
+    button.textContent = "Add to Cart";
+
+    button.addEventListener("click", () => {
+      addToCart(product.id);
+    });
+
+    card.append(image, title, price, button);
+    productsContainer.appendChild(card);
   });
-};
+}
 
-// Fetch products from API
 async function fetchProducts() {
+  productsContainer.textContent = "Loading products...";
+
   try {
     const response = await fetch(apiUrl);
-    const products = await response.json();
+
+    if (!response.ok) {
+      throw new Error("Unable to load products.");
+    }
+
+    products = await response.json();
     displayProducts(products);
   } catch (error) {
-    console.error('Error fetching products:', error);
+    console.error(error);
+    productsContainer.textContent =
+      "Failed to load products. Please try again later.";
   }
 }
 
-// Add product to cart
-const addToCart = (id, title, image, price) => {
-  const existingProductIndex = cart.findIndex((item) => item.id === id);
+function addToCart(id) {
+  const product = products.find((item) => item.id === id);
 
-  if (existingProductIndex === -1) {
-    cart.push({
-      id,
-      title,
-      image,
-      price,
-      quantity: 1,
-    });
+  if (!product) return;
+
+  const existingItem = cart.find((item) => item.id === id);
+
+  if (existingItem) {
+    existingItem.quantity++;
   } else {
-    cart[existingProductIndex].quantity += 1;
+    cart.push({
+      ...product,
+      quantity: 1
+    });
   }
 
-  console.log(cart); // You can replace this with a cart UI or alert
-  alert(`${title} added to cart!`);
-};
+  alert(`${product.title} added to cart!`);
+}
 
-// Close cart modal
-closeCartBtn.addEventListener('click', () => {
-  cartModal.style.display = 'none';
-});
+function displayCart() {
+  cartItemsList.innerHTML = "";
 
-// Display cart contents
-const displayCart = () => {
-  cartItemsList.innerHTML = ''; // Clear previous cart items
+  let total = 0;
+
+  if (cart.length === 0) {
+    const emptyMessage = document.createElement("li");
+    emptyMessage.textContent = "Your cart is empty.";
+    cartItemsList.appendChild(emptyMessage);
+  }
 
   cart.forEach((item) => {
-    const cartItem = document.createElement('li');
-    cartItem.innerHTML = `
-      <span>${item.title} (x${item.quantity})</span>
-      <span>$${item.price * item.quantity}</span>
-    `;
-    cartItemsList.appendChild(cartItem);
-  });
-};
+    const li = document.createElement("li");
 
-// Open cart modal
-cartBtn.addEventListener('click', () => {
-  if (cart.length === 0) {
-    alert('Your cart is empty.');
-  } else {
-    displayCart();
-    cartModal.style.display = 'flex';
+    const details = document.createElement("span");
+    details.textContent =
+      `${item.title} (x${item.quantity}) - $${(
+        item.price * item.quantity
+      ).toFixed(2)}`;
+
+    const removeButton = document.createElement("button");
+    removeButton.textContent = "Remove";
+    removeButton.style.backgroundColor = "#dc3545";
+
+    removeButton.addEventListener("click", () => {
+      removeFromCart(item.id);
+    });
+
+    li.append(details, removeButton);
+    cartItemsList.appendChild(li);
+
+    total += item.price * item.quantity;
+  });
+
+  cartTotal.textContent = `Total: $${total.toFixed(2)}`;
+}
+
+function removeFromCart(id) {
+  cart = cart.filter((item) => item.id !== id);
+  displayCart();
+}
+
+cartBtn.addEventListener("click", () => {
+  displayCart();
+  cartModal.style.display = "flex";
+});
+
+closeCartBtn.addEventListener("click", () => {
+  cartModal.style.display = "none";
+});
+
+cartModal.addEventListener("click", (event) => {
+  if (event.target === cartModal) {
+    cartModal.style.display = "none";
   }
 });
 
-// Initialize
 fetchProducts();
