@@ -7,12 +7,11 @@ const cartModal = document.getElementById("cart-modal");
 const closeCartBtn = document.getElementById("close-cart");
 const cartItemsList = document.getElementById("cart-items");
 const cartTotal = document.getElementById("cart-total");
+const searchInput = document.getElementById("search-input");
 
-// Load saved cart from Local Storage
 let cart = JSON.parse(localStorage.getItem("shoppingCart")) || [];
 let products = [];
 
-// Save cart to Local Storage
 function saveCart() {
   localStorage.setItem("shoppingCart", JSON.stringify(cart));
 }
@@ -20,6 +19,11 @@ function saveCart() {
 // Display products
 function displayProducts(items) {
   productsContainer.innerHTML = "";
+
+  if (items.length === 0) {
+    productsContainer.textContent = "No products found.";
+    return;
+  }
 
   items.forEach((product) => {
     const card = document.createElement("div");
@@ -49,6 +53,19 @@ function displayProducts(items) {
   });
 }
 
+// Search products
+function searchProducts() {
+  const searchText = searchInput.value.toLowerCase().trim();
+
+  const filteredProducts = products.filter((product) =>
+    product.title.toLowerCase().includes(searchText)
+  );
+
+  displayProducts(filteredProducts);
+}
+
+searchInput.addEventListener("input", searchProducts);
+
 // Fetch products
 async function fetchProducts() {
   productsContainer.textContent = "Loading products...";
@@ -69,7 +86,7 @@ async function fetchProducts() {
   }
 }
 
-// Add product to cart
+// Add to cart
 function addToCart(id) {
   const product = products.find((item) => item.id === id);
 
@@ -87,7 +104,6 @@ function addToCart(id) {
   }
 
   saveCart();
-
   alert(`${product.title} added to cart!`);
 }
 
@@ -129,10 +145,9 @@ function displayCart() {
   cartTotal.textContent = `Total: $${total.toFixed(2)}`;
 }
 
-// Remove product
+// Remove from cart
 function removeFromCart(id) {
   cart = cart.filter((item) => item.id !== id);
-
   saveCart();
   displayCart();
 }
@@ -148,12 +163,12 @@ closeCartBtn.addEventListener("click", () => {
   cartModal.style.display = "none";
 });
 
-// Close when clicking outside
+// Close modal by clicking outside
 cartModal.addEventListener("click", (event) => {
   if (event.target === cartModal) {
     cartModal.style.display = "none";
   }
 });
 
-// Initialize website
+// Initialize
 fetchProducts();
