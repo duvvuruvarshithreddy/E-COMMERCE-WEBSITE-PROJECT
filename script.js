@@ -8,9 +8,11 @@ const closeCartBtn = document.getElementById("close-cart");
 const cartItemsList = document.getElementById("cart-items");
 const cartTotal = document.getElementById("cart-total");
 const searchInput = document.getElementById("search-input");
+const categoryButtons = document.querySelectorAll(".category-btn");
 
 let cart = JSON.parse(localStorage.getItem("shoppingCart")) || [];
 let products = [];
+let selectedCategory = "all";
 
 function saveCart() {
   localStorage.setItem("shoppingCart", JSON.stringify(cart));
@@ -53,18 +55,42 @@ function displayProducts(items) {
   });
 }
 
-// Search products
-function searchProducts() {
+// Search and category filtering
+function filterProducts() {
   const searchText = searchInput.value.toLowerCase().trim();
 
-  const filteredProducts = products.filter((product) =>
-    product.title.toLowerCase().includes(searchText)
-  );
+  const filteredProducts = products.filter((product) => {
+    const matchesSearch = product.title
+      .toLowerCase()
+      .includes(searchText);
+
+    const matchesCategory =
+      selectedCategory === "all" ||
+      product.category === selectedCategory;
+
+    return matchesSearch && matchesCategory;
+  });
 
   displayProducts(filteredProducts);
 }
 
-searchInput.addEventListener("input", searchProducts);
+// Search event
+searchInput.addEventListener("input", filterProducts);
+
+// Category button events
+categoryButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    selectedCategory = button.dataset.category;
+
+    categoryButtons.forEach((btn) => {
+      btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    filterProducts();
+  });
+});
 
 // Fetch products
 async function fetchProducts() {
@@ -78,7 +104,7 @@ async function fetchProducts() {
     }
 
     products = await response.json();
-    displayProducts(products);
+    filterProducts();
   } catch (error) {
     console.error(error);
     productsContainer.textContent =
